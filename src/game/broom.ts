@@ -154,7 +154,7 @@ export class BroomGame extends Game {
     if (this.held.has("down")) this.ty = clamp(this.ty - hs * 0.8 * dt, -3, 4);
     this.boost = Math.max(0, this.boost - dt);
     const base = Math.min(28, 20 + this.time * 0.18);
-    this.speed = damp(this.speed, base + (this.boost > 0 ? 18 : 0), 4, dt);
+    this.speed = damp(this.speed, (base + (this.boost > 0 ? 18 : 0)) * (0.88 + 0.12 * this.ch), 4, dt);
     if (this.boost > 0) this.fovKick = Math.max(this.fovKick, 12);
     const dz = this.speed * dt;
     this.scenery.update(this.time, dz * 0.7, dt);

@@ -155,7 +155,7 @@ export class HopperGame extends Game {
   }
 
   protected step(dt: number) {
-    this.speed = Math.min(9.6, 7.2 + this.time * 0.05);
+    this.speed = Math.min(9.6, 7.2 + this.time * 0.05) * (0.88 + 0.12 * this.ch);
     if (this.held.has("left")) this.tx = clamp(this.tx - 7 * dt, -6, 6);
     if (this.held.has("right")) this.tx = clamp(this.tx + 7 * dt, -6, 6);
     for (const p of this.plats) {

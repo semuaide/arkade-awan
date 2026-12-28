@@ -3,6 +3,7 @@ import { Engine } from "./game/engine";
 import type { Action, GameId, HudState } from "./game/base";
 import { CatGame } from "./game/cat";
 import { sound } from "./game/audio";
+import { type AdaptResult, loadAdaptive, levelOf, recordRun } from "./game/adaptive";
 import { BOOKS, Cover, drawBooks, loadUnlocked, saveUnlocked, type Book } from "./ui/books";
 
 const GAMES: { id: GameId; name: string; desc: string; icon: string; goal: string; hint: string }[] = [
@@ -13,6 +14,7 @@ const GAMES: { id: GameId; name: string; desc: string; icon: string; goal: strin
 ];
 
 type Screen = "menu" | "play" | "chest" | "lose";
+const ADAPT_KEY = "arkade-awan-adaptive-v1";
 interface Float { id: number; text: string; x: number; y: number; color: string }
 
 function Icon({ n }: { n: string }) {
@@ -47,6 +49,9 @@ export default function App() {
   const [hit, setHit] = useState(0);
   const [hint, setHint] = useState(false);
   const [finalScore, setFinalScore] = useState(0);
+  const [adapt, setAdapt] = useState<AdaptResult | null>(null);
+  const [adaptLv, setAdaptLv] = useState(() => levelOf(loadAdaptive(ADAPT_KEY)));
+  const [adaptToast, setAdaptToast] = useState<{ t: string; s: string; d: "up" | "down"; k: number } | null>(null);
   const fid = useRef(0);
   const unlockedRef = useRef(unlocked);
   unlockedRef.current = unlocked;
@@ -68,7 +73,7 @@ export default function App() {
     setSel(id);
     setFloats([]);
     setPaused(false);
-    setLib(false);
+    setLib(false); setAdapt(null); setAdaptToast(null);
     const g = eng.current!.start(id, {
       onFloat: (text, x, y, color) => {
         const f = { id: ++fid.current, text, x, y, color };
@@ -76,10 +81,15 @@ export default function App() {
         setTimeout(() => setFloats((l) => l.filter((q) => q.id !== f.id)), 900);
       },
       onHit: () => setHit((h) => h + 1),
+      onAdapt: (t, s, d) => { const k = Date.now(); setAdaptToast({ t, s, d, k }); setTimeout(() => setAdaptToast((c) => c && c.k === k ? null : c), 2600); },
       onEnd: (won) => {
         const game = eng.current!.game!;
         setHud(game.hud());
         setFinalScore(Math.floor(game.score));
+        const progress = Math.min(1, game.books / Math.max(1, game.goal));
+        const perf = won ? Math.min(1, 0.35 + Math.max(0, game.lives) / 4 * 0.4 + Math.min(game.combo, 12) / 12 * 0.25) : Math.min(1, progress * 0.65);
+        const ar = recordRun(ADAPT_KEY, { win: won, perf, progress: won ? 1 : progress });
+        setAdapt(ar); setAdaptLv(ar.level);
         setTimeout(() => {
           if (eng.current!.game !== game) return;
           if (won) {
@@ -98,6 +108,7 @@ export default function App() {
         }, 700);
       },
     });
+    g.applyAdaptive(loadAdaptive(ADAPT_KEY));
     setHud(g.hud());
     setScreen("play");
     setHint(true);
@@ -177,9 +188,11 @@ export default function App() {
       {screen === "menu" && !lib && (
         <div className="menu">
           <header className="brand">
+            <div className="gh-badge"><i />SEMUAIDE GITHUB</div>
             <div className="brand-kicker">Petualangan Pulau Langit</div>
             <h1>Arkade Awan</h1>
             <p>Mainkan ronde, buka peti, kumpulkan buku legendaris</p>
+            <span className="adapt-chip"><i />Tingkat Adaptif {adaptLv}/10</span>
           </header>
           <div className="dock glass">
             <div className="pills" role="tablist">
@@ -228,6 +241,7 @@ export default function App() {
             ))}
           </div>
           {floats.map((f) => <div key={f.id} className="float" style={{ left: f.x * 100 + "%", top: f.y * 100 + "%", color: f.color }}>{f.text}</div>)}
+          {adaptToast && <div className={"adapt-toast " + adaptToast.d} key={adaptToast.k}><b>{adaptToast.t}</b><span>{adaptToast.s}</span></div>}
           {hint && <div className="hint glass">{game.hint}</div>}
           <Controls id={sel} eng={eng} />
           {paused && (
@@ -250,6 +264,13 @@ export default function App() {
             <h2>Hampir Sampai!</h2>
             <p>Kamu mengumpulkan {hud?.books ?? 0} dari {hud?.goal ?? 8} {game.goal.toLowerCase()}.</p>
             <div className="score-big">{finalScore.toLocaleString("id-ID")}</div>
+            {adapt && (
+              <div className={"adapt-note " + adapt.dir} role="status">
+                <b>{adapt.dir === "up" ? "▲ " : adapt.dir === "down" ? "♥ " : "✦ "}{adapt.title}</b>
+                <span>{adapt.sub}</span>
+                <small>Tingkat Adaptif {adapt.level}/10</small>
+              </div>
+            )}
             {reward.length > 0 ? (() => {
               const b = BOOKS.find((x) => x.id === reward[0])!;
               return (
@@ -271,7 +292,7 @@ export default function App() {
       )}
 
       {screen === "chest" && !lib && (
-        <Chest ids={reward} score={finalScore} total={unlocked.length}
+        <Chest ids={reward} score={finalScore} total={unlocked.length} adapt={adapt}
           onAgain={() => start(sel)} onMenu={toMenu} onLib={() => { eng.current!.stop(); setScreen("menu"); setLib(true); }} />
       )}
 
@@ -309,7 +330,7 @@ function Controls({ id, eng }: { id: GameId; eng: React.RefObject<Engine> }) {
   );
 }
 
-function Chest({ ids, score, total, onAgain, onMenu, onLib }: { ids: number[]; score: number; total: number; onAgain: () => void; onMenu: () => void; onLib: () => void }) {
+function Chest({ ids, score, total, adapt, onAgain, onMenu, onLib }: { ids: number[]; score: number; total: number; adapt?: AdaptResult | null; onAgain: () => void; onMenu: () => void; onLib: () => void }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => { setOpen(true); sound.play("unlock"); }, 900);
@@ -330,6 +351,13 @@ function Chest({ ids, score, total, onAgain, onMenu, onLib }: { ids: number[]; s
         {open && (
           <>
             <p className="chest-msg">{books.length ? books.length + " buku baru terbuka!" : "Semua buku sudah terkumpul. Hebat!"}</p>
+            {adapt && (
+              <div className={"adapt-note " + adapt.dir} role="status">
+                <b>{adapt.dir === "up" ? "▲ " : adapt.dir === "down" ? "♥ " : "✦ "}{adapt.title}</b>
+                <span>{adapt.sub}</span>
+                <small>Tingkat Adaptif {adapt.level}/10</small>
+              </div>
+            )}
             <div className="rewards">
               {books.map((b, i) => (
                 <div key={b.id} className="reward" style={{ animationDelay: 0.15 + i * 0.15 + "s" }}>

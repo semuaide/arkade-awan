@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { Particles, damp } from "./kit";
 import { sound, type Sfx } from "./audio";
 import { sky, type Palette } from "./world";
+import { type AdaptiveState, liveMul } from "./adaptive";
 
 export type GameId = "bridge" | "hopper" | "broom" | "cat";
 export type Action = "left" | "right" | "up" | "down" | "dash";
@@ -11,6 +12,7 @@ export interface Hooks {
   onFloat: (text: string, x: number, y: number, color: string) => void;
   onEnd: (won: boolean) => void;
   onHit: () => void;
+  onAdapt?: (title: string, sub: string, dir: "up" | "down") => void;
 }
 
 export abstract class Game {
@@ -35,6 +37,18 @@ export abstract class Game {
   aspect = 1;
   powers: PowerUp[] = [];
   held = new Set<Action>();
+  adapt: AdaptiveState | null = null;
+  flow = 0;
+  hits = 0;
+  liveUpShown = false;
+  liveDownShown = false;
+  get ch() { return this.adapt ? liveMul(this.adapt, this.flow) : 1; }
+  applyAdaptive(a: AdaptiveState | null) {
+    this.adapt = a;
+    if (!a) return;
+    if (a.skill < 0.2) this.lives = 5;
+    this.goal = Math.max(6, Math.round(this.goal * (0.9 + 0.1 * this.ch)));
+  }
   constructor(protected hooks: Hooks, pal: Palette) {
     this.dome = sky(this.scene, pal);
   }
@@ -66,6 +80,17 @@ export abstract class Game {
       if (p.max <= 0) continue;
       p.t -= dt;
       if (p.t <= 0) this.endPower(p.id);
+    }
+    if (this.adapt && !this.over) {
+      const target = Math.max(-1, Math.min(1, (this.lives - 2.5) * 0.4 + Math.min(this.combo, 12) / 12 * 0.5 - Math.min(this.hits, 3) * 0.25));
+      this.flow += (target - this.flow) * Math.min(1, dt * 0.35);
+      if (this.flow > 0.6 && !this.liveUpShown && this.time > 10) {
+        this.liveUpShown = true;
+        this.hooks.onAdapt?.("Tingkat Adaptif Naik", "Lajumu mulus — tantangan sedikit lebih seru!", "up");
+      } else if (this.lives <= 1 && !this.liveDownShown) {
+        this.liveDownShown = true;
+        this.hooks.onAdapt?.("Santai saja!", "Kecepatan sedikit melambat — tarik napas!", "down");
+      }
     }
     this.step(dt);
     this.score += dt * 10;
@@ -138,6 +163,7 @@ export abstract class Game {
       return true;
     }
     this.lives--;
+    this.hits++;
     this.combo = 0;
     this.shake = 0.7;
     this.invuln = 2.2;

@@ -162,3 +162,22 @@ h1,h2,h3,.cta,.cover-title,.brand-kicker{font-family:"Cinzel",Georgia,serif}
 .consolation-info i{font-style:normal;font-size:11.5px;color:var(--cyan);font-weight:600;margin-top:3px}
 .consolation-none{font-size:13px}
 .reader-ov{z-index:20}
+
+/* GB-106: badge & tingkat adaptif */
+.gh-badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: .18em; color: #fff9e6; background: rgba(24,32,68,.55); border: 1px solid rgba(255,216,107,.5); box-shadow: 0 4px 14px rgba(16,24,52,.22); margin-bottom: 6px; }
+.gh-badge i { width: 7px; height: 7px; border-radius: 50%; background: #ffc531; box-shadow: 0 0 8px #ffc531; }
+.adapt-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: #fff6d6; background: rgba(24,32,68,.52); border: 1px solid rgba(255,216,107,.45); }
+.adapt-chip i { width: 6px; height: 6px; border-radius: 50%; background: #ffc531; }
+.adapt-note { width: 100%; margin: 8px 0 4px; padding: 8px 12px; border-radius: 14px; text-align: center; background: rgba(18,26,56,.78); border: 1px solid rgba(255,255,255,.18); }
+.adapt-note b { display: block; font-size: 13px; letter-spacing: .06em; color: #fff; }
+.adapt-note span { display: block; margin-top: 2px; font-size: 12px; color: #e2e8ff; }
+.adapt-note small { display: block; margin-top: 2px; font-size: 10.5px; letter-spacing: .1em; color: #b6c2ea; }
+.adapt-note.up { border-color: rgba(255,200,70,.75); }
+.adapt-note.up b { color: #ffe07d; }
+.adapt-note.down { border-color: rgba(120,240,180,.6); }
+.adapt-note.down b { color: #9effcc; }
+.adapt-toast { position: absolute; left: 50%; top: 126px; transform: translateX(-50%); z-index: 20; padding: 8px 14px; border-radius: 14px; text-align: center; background: rgba(18,26,56,.86); border: 1px solid rgba(255,216,107,.65); box-shadow: 0 8px 24px rgba(10,16,38,.35); pointer-events: none; max-width: 86%; }
+.adapt-toast b { display: block; font-size: 12.5px; color: #ffe07d; }
+.adapt-toast span { display: block; font-size: 11.5px; color: #eef2ff; }
+.adapt-toast.down { border-color: rgba(120,240,180,.65); }
+.adapt-toast.down b { color: #9effcc; }

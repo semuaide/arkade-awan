@@ -5,7 +5,7 @@ export interface Chapter { title: string; summary: string; takeaway: string }
 export interface Book { id: number; title: string; author: string; category: string; summary: string; chapters: Chapter[] }
 export const BOOKS = data as Book[];
 
-const KEY = "perpustakaan-awan-v1";
+const KEY = "perpustakaan-awan-v1-tema";
 export function loadUnlocked(): number[] {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) || "[]");

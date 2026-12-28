@@ -285,7 +285,7 @@ export class BridgeGame extends Game {
   }
 
   protected step(dt: number) {
-    this.speed = Math.min(22, 14.5 + this.time * 0.14);
+    this.speed = Math.min(22, 14.5 + this.time * 0.14) * (0.88 + 0.12 * this.ch);
     const dz = this.speed * dt;
     this.dist += dz;
     this.floorTex.offset.y += dz / 6;
