@@ -56,7 +56,7 @@ export class BroomGame extends Game {
   ents: E[] = [];
   x = 0; y = 0; tx = 0; ty = 0;
   vx = 0;
-  speed = 24;
+  speed = 20;
   boost = 0;
   nextZ = -40;
   bookClock = 40;
@@ -124,7 +124,7 @@ export class BroomGame extends Game {
     }
     this.bookClock -= 22;
     if (this.bookClock <= 0) { this.spawn("book", rand(-4, 4), rand(-1.5, 2.5), z - 14); this.bookClock = rand(70, 95); }
-    return 22 + rand(0, 6);
+    return 28 + rand(3, 9);
   }
 
   action(a: Action) {
@@ -153,7 +153,7 @@ export class BroomGame extends Game {
     if (this.held.has("up")) this.ty = clamp(this.ty + hs * 0.8 * dt, -3, 4);
     if (this.held.has("down")) this.ty = clamp(this.ty - hs * 0.8 * dt, -3, 4);
     this.boost = Math.max(0, this.boost - dt);
-    const base = Math.min(34, 24 + this.time * 0.25);
+    const base = Math.min(28, 20 + this.time * 0.18);
     this.speed = damp(this.speed, base + (this.boost > 0 ? 18 : 0), 4, dt);
     if (this.boost > 0) this.fovKick = Math.max(this.fovKick, 12);
     const dz = this.speed * dt;

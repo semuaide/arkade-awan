@@ -1,3 +1,4 @@
+import { useState } from "react";
 import data from "../data/books.json";
 
 export interface Chapter { title: string; summary: string; takeaway: string }
@@ -59,11 +60,19 @@ function Sigil({ n, c }: { n: number; c: string }) {
 
 export function Cover({ book, locked, small }: { book: Book; locked?: boolean; small?: boolean }) {
   const [a, b, c] = THEMES[book.category] ?? ["#4a5ad0", "#1e2260", "#ffd36a"];
+  const [failed, setFailed] = useState(false);
   if (locked) {
     return (
       <div className="cover locked">
         <svg viewBox="0 0 24 24" className="lock" aria-hidden><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor" /><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
         <span>???</span>
+      </div>
+    );
+  }
+  if (!failed) {
+    return (
+      <div className={"cover photo" + (small ? " small" : "")} style={{ ["--acc" as string]: c }}>
+        <img className="cover-img" src={"./covers/" + book.id + ".jpg"} alt={"Sampul " + book.title} loading="lazy" decoding="async" draggable={false} onError={() => setFailed(true)} />
       </div>
     );
   }

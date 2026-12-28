@@ -218,7 +218,7 @@ export class CatGame extends Game {
     o.position.set(Math.cos(a) * d, kind === "roll" ? 0.8 : 1.6, Math.sin(a) * d);
     if (Math.hypot(o.position.x - this.pos.x, o.position.z - this.pos.z) < 6) o.position.multiplyScalar(-1).setY(kind === "roll" ? 0.8 : 1.6);
     const v = new THREE.Vector3(-o.position.x, 0, -o.position.z).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), rand(-0.6, 0.6));
-    v.multiplyScalar(kind === "roll" ? rand(2.6, 3.6) : 1.4);
+    v.multiplyScalar(kind === "roll" ? rand(2.0, 2.8) : 1.1);
     this.scene.add(o);
     this.things.push({ o, kind, v, life: 0 });
   }
@@ -308,8 +308,8 @@ export class CatGame extends Game {
     if (this.bookT <= 0) { if (this.things.filter((t) => t.kind === "book").length < 2) this.spawnTreat("book"); this.bookT = 3.4; }
     if (this.hazardT <= 0) {
       const hz = this.things.filter((t) => t.kind === "roll" || t.kind === "storm").length;
-      if (hz < 2 + Math.floor(this.time / 15)) this.spawnHazard(Math.random() < 0.6 ? "roll" : "storm");
-      this.hazardT = 4;
+      if (hz < 1 + Math.floor(this.time / 18)) this.spawnHazard(Math.random() < 0.6 ? "roll" : "storm");
+      this.hazardT = 5.2;
     }
     for (const t of this.things) {
       t.life += dt;

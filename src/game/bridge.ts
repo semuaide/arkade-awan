@@ -114,7 +114,7 @@ export class BridgeGame extends Game {
   ground = 0;
   slideT = 0;
   jumpT = 0;
-  speed = 17;
+  speed = 14.5;
   nextZ = -30;
   dist = 0;
   floorTex = bridgeTex();
@@ -232,7 +232,7 @@ export class BridgeGame extends Game {
       this.spawn("power", pick([-1, 0, 1]), z - used + 3, 1.2);
       this.powerClock = rand(140, 200);
     }
-    return used + rand(4, 8);
+    return used + rand(8, 13);
   }
 
   action(a: Action) {
@@ -250,7 +250,7 @@ export class BridgeGame extends Game {
   }
 
   protected onPowerEnd(id: string) {
-    if (id === "wings") { this.mage.wings.visible = false; this.invuln = 1.5; this.vy = 0; }
+    if (id === "wings") { this.mage.wings.visible = false; this.invuln = 2.0; this.vy = 0; }
     if (id === "shield") this.mage.shield.visible = false;
   }
 
@@ -285,7 +285,7 @@ export class BridgeGame extends Game {
   }
 
   protected step(dt: number) {
-    this.speed = Math.min(26, 17 + this.time * 0.2);
+    this.speed = Math.min(22, 14.5 + this.time * 0.14);
     const dz = this.speed * dt;
     this.dist += dz;
     this.floorTex.offset.y += dz / 6;

@@ -42,6 +42,7 @@ export default function App() {
   const [muted, setMuted] = useState(() => localStorage.getItem("awan-bisu") === "1");
   const [unlocked, setUnlocked] = useState<number[]>(loadUnlocked);
   const [reward, setReward] = useState<number[]>([]);
+  const [loseRead, setLoseRead] = useState<Book | null>(null);
   const [lib, setLib] = useState(false);
   const [hit, setHit] = useState(0);
   const [hint, setHint] = useState(false);
@@ -87,7 +88,13 @@ export default function App() {
             setUnlocked(next); saveUnlocked(next);
             setReward(got);
             setScreen("chest");
-          } else setScreen("lose");
+          } else {
+            const got = drawBooks(unlockedRef.current, false).slice(0, 1);
+            const next = [...unlockedRef.current, ...got];
+            setUnlocked(next); saveUnlocked(next);
+            setReward(got);
+            setScreen("lose");
+          }
         }, 700);
       },
     });
@@ -204,7 +211,7 @@ export default function App() {
               <div className="bar"><i style={{ width: (hud.books / hud.goal) * 100 + "%" }} /></div>
               <div className="hud-row small">
                 <span>Skor {hud.score.toLocaleString("id-ID")}</span>
-                <span className="hearts">{"♥".repeat(Math.max(0, hud.lives))}<s>{"♥".repeat(Math.max(0, 3 - hud.lives))}</s></span>
+                <span className="hearts">{"♥".repeat(Math.max(0, hud.lives))}<s>{"♥".repeat(Math.max(0, 4 - hud.lives))}</s></span>
               </div>
             </div>
             <div className="hud-btns">
@@ -241,9 +248,23 @@ export default function App() {
         <div className="overlay">
           <div className="panel glass">
             <h2>Hampir Sampai!</h2>
-            <p>Kamu mengumpulkan {hud?.books ?? 0} dari {hud?.goal ?? 8} {game.goal.toLowerCase()}. Selesaikan ronde untuk membuka Peti Grimoire.</p>
+            <p>Kamu mengumpulkan {hud?.books ?? 0} dari {hud?.goal ?? 8} {game.goal.toLowerCase()}.</p>
             <div className="score-big">{finalScore.toLocaleString("id-ID")}</div>
-            <button className="cta" onClick={() => start(sel)}>COBA LAGI</button>
+            {reward.length > 0 ? (() => {
+              const b = BOOKS.find((x) => x.id === reward[0])!;
+              return (
+                <button className="consolation glass" onClick={() => { sound.play("click"); setLoseRead(b); }} aria-label={"Baca ringkasan " + b.title}>
+                  <Cover book={b} small />
+                  <span className="consolation-info">
+                    <em>HADIAH HIBURAN · 1 BUKU BARU</em>
+                    <b>{b.title}</b>
+                    <small>{b.author}</small>
+                    <i>Ketuk untuk baca ringkasan &amp; kerangka bab →</i>
+                  </span>
+                </button>
+              );
+            })() : <p className="consolation-none">Semua buku sudah kamu koleksi. Hebat!</p>}
+            <button className="cta" onClick={() => start(sel)}>Main Lagi</button>
             <button className="ghost" onClick={toMenu}>Kembali ke Menu</button>
           </div>
         </div>
@@ -254,6 +275,7 @@ export default function App() {
           onAgain={() => start(sel)} onMenu={toMenu} onLib={() => { eng.current!.stop(); setScreen("menu"); setLib(true); }} />
       )}
 
+      {loseRead && screen === "lose" && <Reader book={loseRead} onClose={() => setLoseRead(null)} />}
       {lib && <Library unlocked={unlocked} onClose={() => setLib(false)} />}
     </div>
   );

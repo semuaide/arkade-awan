@@ -22,7 +22,7 @@ export abstract class Game {
   books = 0;
   goal = 8;
   duration = 45;
-  lives = 3;
+  lives = 4;
   combo = 0;
   comboT = 0;
   time = 0;
@@ -131,7 +131,7 @@ export abstract class Game {
     if (this.invuln > 0 || this.over) return false;
     if (this.has("shield")) {
       this.endPower("shield");
-      this.invuln = 1.2;
+      this.invuln = 1.8;
       this.sfx("shield");
       this.fx.emit(pos.x, pos.y + 1, pos.z, 0x67e8f9, 40, 9, 0.7, 4);
       this.float("Perisai pecah!", pos.clone().setY(pos.y + 2.4), "#9ff6ff");
@@ -140,7 +140,7 @@ export abstract class Game {
     this.lives--;
     this.combo = 0;
     this.shake = 0.7;
-    this.invuln = 1.4;
+    this.invuln = 2.2;
     this.sfx("crash");
     this.fx.emit(pos.x, pos.y + 1, pos.z, 0xff7a8a, 30, 8, 0.6, 8);
     this.float("Aduh!", pos.clone().setY(pos.y + 2.4), "#ffb0b8");
